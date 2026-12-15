@@ -1,0 +1,6 @@
+{
+  "name": "DevPath AI",
+  "description": "Discover Your Path. Learn the Skills. Build Your Future. AI-powered technology career guidance and personalized learning ecosystem.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

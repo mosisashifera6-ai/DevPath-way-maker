@@ -1,0 +1,57 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --dp-navy: #10172A;
+    --dp-indigo: #635BDB;
+    --dp-blue: #3987FF;
+    --dp-bg: #F7F8FC;
+    --dp-surface: #FFFFFF;
+    --dp-success: #16A36A;
+    --dp-text: #202A3B;
+    --dp-muted: #5B667A;
+    --dp-border: #E2E8F0;
+  }
+
+  .dark {
+    --dp-bg: #0B1120;
+    --dp-surface: #11192E;
+    --dp-text: #F1F5F9;
+    --dp-muted: #94A3B8;
+    --dp-border: #1E293B;
+  }
+
+  html {
+    font-family: 'DM Sans', 'Noto Sans Ethiopic', system-ui, -apple-system, sans-serif;
+    background-color: var(--dp-bg);
+    color: var(--dp-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-display {
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Ethiopic', system-ui, sans-serif;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
