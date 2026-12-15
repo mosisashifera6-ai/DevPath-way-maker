@@ -604,6 +604,27 @@ export const techChannels = pgTable(
   ],
 );
 
+export const dailyStudyLogs = pgTable(
+  'daily_study_logs',
+  {
+    id: serial('id').primaryKey(),
+    userId: integer('user_id')
+      .references(() => profiles.id, { onDelete: 'cascade' })
+      .notNull(),
+    logDate: text('log_date').notNull(),
+    minutesStudied: integer('minutes_studied').default(30).notNull(),
+    sessionsCount: integer('sessions_count').default(1).notNull(),
+    activityType: text('activity_type').default('coding').notNull(),
+    note: text('note').default('').notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex('daily_study_logs_user_date_idx').on(table.userId, table.logDate),
+    index('daily_study_logs_user_idx').on(table.userId),
+  ],
+);
+
 export const profilesRelations = relations(profiles, ({ many, one }) => ({
   roadmaps: many(userRoadmaps),
   progress: many(userProgress),

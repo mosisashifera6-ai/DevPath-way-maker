@@ -17,6 +17,7 @@ import {
   certifications,
   communityPosts,
   communityReplies,
+  dailyStudyLogs,
   learningModules,
   learningPaths,
   lessons,
@@ -741,6 +742,164 @@ async function startServer() {
     } catch (error) {
       console.error('Failed to delete task:', error);
       res.status(500).json({ error: 'Failed to delete task' });
+    }
+  });
+
+  // 365-Day GitHub-Style Daily Study & Coding Tracker
+  app.get('/api/daily-tracker', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const profile = await getOrCreateProfile(req.user!.uid, req.user!.email ?? '');
+      const [logsRows, completedTasksRows, completedProgressRows] = await Promise.all([
+        db.select().from(dailyStudyLogs).where(eq(dailyStudyLogs.userId, profile.id)),
+        db
+          .select({
+            taskDate: studyTasks.taskDate,
+            durationMinutes: studyTasks.durationMinutes,
+          })
+          .from(studyTasks)
+          .where(and(eq(studyTasks.userId, profile.id), eq(studyTasks.completed, true))),
+        db
+          .select({
+            completedAt: userProgress.completedAt,
+            updatedAt: userProgress.updatedAt,
+          })
+          .from(userProgress)
+          .where(and(eq(userProgress.userId, profile.id), eq(userProgress.completed, true))),
+      ]);
+
+      const dayMap = new Map<
+        string,
+        {
+          date: string;
+          totalMinutes: number;
+          totalCount: number;
+          manualSessions: number;
+          completedTasks: number;
+          completedLessons: number;
+          activityType: string;
+          note: string;
+        }
+      >();
+
+      const getOrInit = (date: string) => {
+        let entry = dayMap.get(date);
+        if (!entry) {
+          entry = {
+            date,
+            totalMinutes: 0,
+            totalCount: 0,
+            manualSessions: 0,
+            completedTasks: 0,
+            completedLessons: 0,
+            activityType: 'study',
+            note: '',
+          };
+          dayMap.set(date, entry);
+        }
+        return entry;
+      };
+
+      for (const row of logsRows) {
+        const entry = getOrInit(row.logDate);
+        entry.totalMinutes += row.minutesStudied;
+        entry.manualSessions += row.sessionsCount;
+        entry.totalCount += row.sessionsCount;
+        entry.activityType = row.activityType;
+        entry.note = row.note;
+      }
+
+      for (const task of completedTasksRows) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(task.taskDate)) continue;
+        const entry = getOrInit(task.taskDate);
+        entry.completedTasks += 1;
+        entry.totalCount += 1;
+        entry.totalMinutes += task.durationMinutes;
+      }
+
+      for (const prog of completedProgressRows) {
+        const dt = prog.completedAt ?? prog.updatedAt;
+        if (!dt) continue;
+        const iso = new Date(dt).toISOString().slice(0, 10);
+        const entry = getOrInit(iso);
+        entry.completedLessons += 1;
+        entry.totalCount += 1;
+        entry.totalMinutes += 30;
+      }
+
+      const days = Array.from(dayMap.values()).sort((a, b) => a.date.localeCompare(b.date));
+      res.json({ days, logs: logsRows });
+    } catch (error) {
+      console.error('Failed to load daily tracker:', error);
+      res.status(500).json({ error: 'Failed to load 365-day daily tracker' });
+    }
+  });
+
+  const dailyLogSchema = z.object({
+    logDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    minutesStudied: z.number().int().min(5).max(720),
+    activityType: z.enum(['coding', 'study', 'project', 'debugging', 'hackathon']).default('coding'),
+    note: z.string().max(400).optional(),
+    mode: z.enum(['add', 'set']).default('add'),
+  });
+
+  app.post('/api/daily-tracker', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const parsed = dailyLogSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: 'Invalid daily tracker entry' });
+        return;
+      }
+      const profile = await getOrCreateProfile(req.user!.uid, req.user!.email ?? '');
+      const [existing] = await db
+        .select()
+        .from(dailyStudyLogs)
+        .where(and(eq(dailyStudyLogs.userId, profile.id), eq(dailyStudyLogs.logDate, parsed.data.logDate)))
+        .limit(1);
+
+      if (existing) {
+        const nextMinutes =
+          parsed.data.mode === 'set'
+            ? parsed.data.minutesStudied
+            : Math.min(1440, existing.minutesStudied + parsed.data.minutesStudied);
+        const nextSessions =
+          parsed.data.mode === 'set' ? Math.max(1, existing.sessionsCount) : existing.sessionsCount + 1;
+        const nextNote = parsed.data.note?.trim()
+          ? parsed.data.mode === 'set' || !existing.note
+            ? parsed.data.note.trim()
+            : `${existing.note} · ${parsed.data.note.trim()}`.slice(0, 400)
+          : existing.note;
+
+        const [updated] = await db
+          .update(dailyStudyLogs)
+          .set({
+            minutesStudied: nextMinutes,
+            sessionsCount: nextSessions,
+            activityType: parsed.data.activityType,
+            note: nextNote,
+            updatedAt: new Date(),
+          })
+          .where(eq(dailyStudyLogs.id, existing.id))
+          .returning();
+        res.json({ log: updated });
+        return;
+      }
+
+      const [created] = await db
+        .insert(dailyStudyLogs)
+        .values({
+          userId: profile.id,
+          logDate: parsed.data.logDate,
+          minutesStudied: parsed.data.minutesStudied,
+          sessionsCount: 1,
+          activityType: parsed.data.activityType,
+          note: parsed.data.note?.trim() ?? '',
+        })
+        .returning();
+
+      res.status(201).json({ log: created });
+    } catch (error) {
+      console.error('Failed to log daily activity:', error);
+      res.status(500).json({ error: 'Failed to save daily tracker entry' });
     }
   });
 

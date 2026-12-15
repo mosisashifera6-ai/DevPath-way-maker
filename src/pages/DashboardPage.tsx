@@ -9,9 +9,11 @@ import {
   FolderGit2,
   MessageSquareCode,
   Radio,
+  Terminal,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext.tsx';
 import { authFetch } from '../lib/firebase.ts';
+import { DailyContributionTracker } from '../components/DailyContributionTracker.tsx';
 
 interface StudyTask {
   id: number;
@@ -116,6 +118,57 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* 365-Day GitHub-Style Daily Tracker */}
+      <DailyContributionTracker />
+
+      {/* Simple Step-by-Step Order Strip */}
+      <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#11192E]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-sm font-bold text-[#10172A] dark:text-white">
+              Simple Order to Follow (Step 1 → Step 8)
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Follow this exact path in order so you build strong programming habits without confusion.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/programmer-guide')}
+            className="text-xs font-semibold text-[#635BDB] hover:underline dark:text-[#A5A0FF]"
+          >
+            Open Programmer Rules &amp; Full Order →
+          </button>
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-8">
+          {[
+            { num: '1', label: 'Pick Career', path: '/my-career' },
+            { num: '2', label: 'Roadmap', path: '/roadmaps' },
+            { num: '3', label: 'Daily Plan', path: '/planner' },
+            { num: '4', label: 'Docs & AI', path: '/resources' },
+            { num: '5', label: 'Code Rules', path: '/programmer-guide' },
+            { num: '6', label: 'Projects', path: '/projects' },
+            { num: '7', label: 'Certs & Vault', path: '/vault' },
+            { num: '8', label: 'Channels & Jobs', path: '/channels' },
+          ].map((s) => (
+            <button
+              key={s.num}
+              type="button"
+              onClick={() => navigate(s.path)}
+              className="flex flex-col items-start rounded-lg border border-slate-200 bg-[#F7F8FC] p-3 text-left transition-colors hover:border-[#635BDB] dark:border-slate-800 dark:bg-[#0B1120]"
+            >
+              <span className="font-mono text-[11px] font-bold text-[#635BDB] dark:text-[#A5A0FF]">
+                Step {s.num}
+              </span>
+              <span className="mt-0.5 text-xs font-semibold text-[#10172A] dark:text-white">
+                {s.label}
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       {/* 4-Column KPI Row */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -223,6 +276,21 @@ export const DashboardPage: React.FC = () => {
               <div>
                 <p className="text-sm font-semibold text-[#10172A] dark:text-white">My Career Track</p>
                 <p className="text-xs text-slate-500">{activeCareer?.title ?? 'Select a primary career'}</p>
+              </div>
+              <ArrowRight className="h-4 w-4 text-slate-400" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate('/programmer-guide')}
+              className="flex w-full items-center justify-between rounded-lg border border-slate-200 p-3.5 text-left hover:border-[#635BDB] dark:border-slate-800"
+            >
+              <div className="flex items-center gap-3">
+                <Terminal className="h-4 w-4 text-[#635BDB]" />
+                <div>
+                  <p className="text-sm font-semibold text-[#10172A] dark:text-white">Must-Follow Programmer Rules</p>
+                  <p className="text-xs text-slate-500">Git, debugging, clean code &amp; security habits</p>
+                </div>
               </div>
               <ArrowRight className="h-4 w-4 text-slate-400" />
             </button>

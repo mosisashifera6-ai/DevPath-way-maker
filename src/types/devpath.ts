@@ -231,6 +231,17 @@ export interface TechChannelItem {
   verifiedAt: string;
 }
 
+export interface DailyTrackerDay {
+  date: string;
+  totalMinutes: number;
+  totalCount: number;
+  manualSessions: number;
+  completedTasks: number;
+  completedLessons: number;
+  activityType: string;
+  note: string;
+}
+
 export interface CatalogPayload {
   categories: CareerCategory[];
   careers: Career[];

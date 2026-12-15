@@ -17,6 +17,7 @@ import { OpportunitiesPage } from './pages/OpportunitiesPage.tsx';
 import { CertificationsPage } from './pages/CertificationsPage.tsx';
 import { VaultPage } from './pages/VaultPage.tsx';
 import { ChannelsPage } from './pages/ChannelsPage.tsx';
+import { ProgrammerGuidePage } from './pages/ProgrammerGuidePage.tsx';
 import { CommunityPage, CareerPrepPage } from './pages/CommunityAndCareerPrep.tsx';
 import {
   AnalyticsPage,
@@ -39,6 +40,7 @@ const WORKSPACE_PREFIXES = [
   '/roadmaps',
   '/planner',
   '/mentor',
+  '/programmer-guide',
   '/projects',
   '/vault',
   '/community',
@@ -105,6 +107,9 @@ const AppRouter: React.FC = () => {
     } else if (route.startsWith('/mentor')) {
       breadcrumb = 'AI Learning Mentor';
       content = <MentorPage />;
+    } else if (route.startsWith('/programmer-guide')) {
+      breadcrumb = 'Programmer Rules & Order';
+      content = <ProgrammerGuidePage />;
     } else if (route.startsWith('/projects')) {
       breadcrumb = 'Projects & Portfolio';
       content = <ProjectsPage />;

@@ -20,6 +20,7 @@ import {
   Settings,
   ShieldCheck,
   Sun,
+  Terminal,
   Users,
   X,
 } from 'lucide-react';
@@ -38,23 +39,44 @@ export const SidebarLayout: React.FC<SidebarLayoutProps> = ({ breadcrumb, childr
 
   const isAdmin = profile && profile.role !== 'learner';
 
-  const links = [
-    { path: '/dashboard', label: t('dash.overview', 'Overview'), icon: LayoutDashboard },
-    { path: '/my-career', label: t('dash.myCareer', 'My Career'), icon: Compass },
-    { path: '/roadmaps', label: t('dash.roadmaps', 'Roadmaps'), icon: Map },
-    { path: '/planner', label: t('dash.planner', 'Daily Planner'), icon: Calendar },
-    { path: '/mentor', label: t('dash.mentor', 'AI Mentor'), icon: MessageSquareCode },
-    { path: '/resources', label: t('dash.resources', 'Resources'), icon: BookOpen },
-    { path: '/certifications', label: t('dash.certifications', 'Certifications'), icon: Award },
-    { path: '/projects', label: t('dash.projects', 'Projects'), icon: FolderGit2 },
-    { path: '/vault', label: t('dash.vault', 'Credential Vault'), icon: BookmarkCheck },
-    { path: '/opportunities', label: t('dash.opportunities', 'Opportunities'), icon: Briefcase },
-    { path: '/channels', label: t('dash.channels', 'Tech Channels'), icon: Radio },
-    { path: '/community', label: t('dash.community', 'Community'), icon: Users },
-    { path: '/career-prep', label: t('dash.careerPrep', 'Career Prep'), icon: GraduationCap },
-    { path: '/analytics', label: t('dash.analytics', 'Analytics'), icon: BarChart3 },
-    { path: '/subscription', label: t('dash.subscription', 'Subscription'), icon: CreditCard },
-    { path: '/settings', label: t('dash.settings', 'Settings'), icon: Settings },
+  const sections = [
+    {
+      heading: 'Start & Daily Habit',
+      items: [
+        { path: '/dashboard', label: `${t('dash.overview', 'Overview')} & 365`, icon: LayoutDashboard },
+        { path: '/my-career', label: `1. ${t('dash.myCareer', 'My Career')}`, icon: Compass },
+        { path: '/roadmaps', label: `2. ${t('dash.roadmaps', 'Roadmaps')}`, icon: Map },
+        { path: '/planner', label: `3. ${t('dash.planner', 'Daily Planner')}`, icon: Calendar },
+      ],
+    },
+    {
+      heading: 'Learn & Engineer',
+      items: [
+        { path: '/resources', label: `4. ${t('dash.resources', 'Resources')}`, icon: BookOpen },
+        { path: '/mentor', label: `5. ${t('dash.mentor', 'AI Mentor')}`, icon: MessageSquareCode },
+        { path: '/programmer-guide', label: `6. ${t('dash.programmerGuide', 'Programmer Rules')}`, icon: Terminal },
+        { path: '/projects', label: `7. ${t('dash.projects', 'Projects')}`, icon: FolderGit2 },
+      ],
+    },
+    {
+      heading: 'Proof, Channels & Jobs',
+      items: [
+        { path: '/certifications', label: `8. ${t('dash.certifications', 'Certifications')}`, icon: Award },
+        { path: '/vault', label: `9. ${t('dash.vault', 'Credential Vault')}`, icon: BookmarkCheck },
+        { path: '/channels', label: `10. ${t('dash.channels', 'Tech Channels')}`, icon: Radio },
+        { path: '/community', label: `11. ${t('dash.community', 'Community')}`, icon: Users },
+        { path: '/career-prep', label: `12. ${t('dash.careerPrep', 'Career Prep')}`, icon: GraduationCap },
+        { path: '/opportunities', label: `13. ${t('dash.opportunities', 'Opportunities')}`, icon: Briefcase },
+      ],
+    },
+    {
+      heading: 'Progress & Account',
+      items: [
+        { path: '/analytics', label: t('dash.analytics', 'Analytics'), icon: BarChart3 },
+        { path: '/subscription', label: t('dash.subscription', 'Subscription'), icon: CreditCard },
+        { path: '/settings', label: t('dash.settings', 'Settings'), icon: Settings },
+      ],
+    },
   ];
 
   const SidebarBody = () => (
@@ -63,34 +85,44 @@ export const SidebarLayout: React.FC<SidebarLayoutProps> = ({ breadcrumb, childr
         <button
           type="button"
           onClick={() => navigate('/')}
-          className="mb-6 flex w-full items-center justify-between px-2 py-1 text-left font-display text-lg font-bold tracking-tight text-[#10172A] dark:text-white"
+          className="mb-5 flex w-full items-center justify-between px-2 py-1 text-left font-display text-lg font-bold tracking-tight text-[#10172A] dark:text-white"
         >
           <span>{t('brand.name', 'DevPath AI')}</span>
         </button>
 
-        <nav className="space-y-1" aria-label="Workspace Navigation">
-          {links.map((item) => {
-            const Icon = item.icon;
-            const active = route === item.path || (item.path !== '/dashboard' && route.startsWith(item.path));
-            return (
-              <button
-                key={item.path}
-                type="button"
-                onClick={() => {
-                  navigate(item.path);
-                  setMobileDrawer(false);
-                }}
-                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                  active
-                    ? 'bg-[#635BDB]/10 text-[#635BDB] dark:bg-[#635BDB]/20 dark:text-[#A5A0FF]'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-white'
-                }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
-              </button>
-            );
-          })}
+        <nav className="space-y-4" aria-label="Workspace Navigation">
+          {sections.map((section) => (
+            <div key={section.heading}>
+              <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                {section.heading}
+              </p>
+              <div className="space-y-0.5">
+                {section.items.map((item) => {
+                  const Icon = item.icon;
+                  const active =
+                    route === item.path || (item.path !== '/dashboard' && route.startsWith(item.path));
+                  return (
+                    <button
+                      key={item.path}
+                      type="button"
+                      onClick={() => {
+                        navigate(item.path);
+                        setMobileDrawer(false);
+                      }}
+                      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                        active
+                          ? 'bg-[#635BDB]/10 text-[#635BDB] dark:bg-[#635BDB]/20 dark:text-[#A5A0FF]'
+                          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-white'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
 
           {isAdmin && (
             <button
