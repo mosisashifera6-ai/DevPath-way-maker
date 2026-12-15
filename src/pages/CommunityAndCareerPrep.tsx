@@ -301,13 +301,29 @@ export const CareerPrepPage: React.FC = () => {
             Evidence-based checklist across CV, portfolio, LinkedIn, interview communication, and freelancing (<span className="font-mono tabular-nums">{completedCount}/{PREP_ITEMS.length}</span> complete).
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => navigate('/mentor?topic=Technical%20Interview%20Practice')}
-          className="rounded-lg bg-[#635BDB] px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 hover:bg-[#5249C9]"
-        >
-          Practice Interview with AI Mentor
-        </button>
+        <div className="flex flex-wrap gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => navigate('/vault')}
+            className="rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 whitespace-nowrap hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            Open Credential Vault
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/certifications')}
+            className="rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 whitespace-nowrap hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            Certifications Guide
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/mentor?topic=Technical%20Interview%20Practice')}
+            className="rounded-lg bg-[#635BDB] px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 hover:bg-[#5249C9]"
+          >
+            Practice Interview with AI Mentor
+          </button>
+        </div>
       </div>
 
       <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-[#11192E]">

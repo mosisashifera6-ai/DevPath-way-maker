@@ -14,6 +14,7 @@ import {
   careerCategories,
   careerPrepChecklist,
   careers,
+  certifications,
   communityPosts,
   communityReplies,
   learningModules,
@@ -32,7 +33,9 @@ import {
   studyPlans,
   studyTasks,
   subscriptions,
+  techChannels,
   translations,
+  userAchievements,
   userProgress,
   userRoadmaps,
 } from './src/db/schema.ts';
@@ -184,6 +187,8 @@ async function startServer() {
         opportunitiesList,
         plansList,
         translationOverrides,
+        certificationsList,
+        channelsList,
       ] = await Promise.all([
         db.select().from(careerCategories).orderBy(asc(careerCategories.sortOrder)),
         db.select().from(careers).orderBy(asc(careers.id)),
@@ -196,6 +201,8 @@ async function startServer() {
         db.select().from(opportunities).orderBy(asc(opportunities.isExpired), desc(opportunities.id)),
         db.select().from(planConfigs).orderBy(asc(planConfigs.monthlyPriceUsd)),
         db.select().from(translations),
+        db.select().from(certifications).orderBy(asc(certifications.id)),
+        db.select().from(techChannels).orderBy(asc(techChannels.id)),
       ]);
 
       const lessonsByModule = new Map<number, typeof lessonsList>();
@@ -233,6 +240,8 @@ async function startServer() {
         opportunities: opportunitiesList,
         plans: plansList,
         translations: transMap,
+        certifications: certificationsList,
+        techChannels: channelsList,
       });
     } catch (error) {
       console.error('Catalog query failed:', error);
@@ -297,6 +306,8 @@ async function startServer() {
     bio: z.string().max(500).optional(),
     githubHandle: z.string().max(80).optional(),
     linkedinUrl: z.string().max(200).optional(),
+    portfolioUrl: z.string().max(250).optional(),
+    telegramHandle: z.string().max(80).optional(),
   });
 
   app.patch('/api/me', requireAuth, async (req: AuthRequest, res) => {
@@ -308,6 +319,10 @@ async function startServer() {
       }
       if (parsed.data.linkedinUrl && parsed.data.linkedinUrl.trim() && !isSafeExternalUrl(parsed.data.linkedinUrl)) {
         res.status(400).json({ error: 'LinkedIn URL must start with https:// or http://' });
+        return;
+      }
+      if (parsed.data.portfolioUrl && parsed.data.portfolioUrl.trim() && !isSafeExternalUrl(parsed.data.portfolioUrl)) {
+        res.status(400).json({ error: 'Portfolio URL must start with https:// or http://' });
         return;
       }
       const existing = await getOrCreateProfile(req.user!.uid, req.user!.email ?? '');
@@ -786,6 +801,89 @@ async function startServer() {
     } catch (error) {
       console.error('Failed to toggle saved resource:', error);
       res.status(500).json({ error: 'Failed to update saved resource' });
+    }
+  });
+
+  // Personal Achievements, Certificates & Portfolio Vault
+  app.get('/api/achievements', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const profile = await getOrCreateProfile(req.user!.uid, req.user!.email ?? '');
+      const items = await db
+        .select()
+        .from(userAchievements)
+        .where(eq(userAchievements.userId, profile.id))
+        .orderBy(desc(userAchievements.createdAt));
+      res.json({ achievements: items });
+    } catch (error) {
+      console.error('Failed to fetch achievements:', error);
+      res.status(500).json({ error: 'Failed to load credential vault' });
+    }
+  });
+
+  const achievementSchema = z.object({
+    title: z.string().min(2).max(180),
+    category: z.enum(['certificate', 'portfolio_link', 'hackathon_award', 'badge', 'social_profile']),
+    issuer: z.string().max(120).optional(),
+    earnedDate: z.string().max(30).optional(),
+    credentialUrl: z.string().max(350).optional(),
+    credentialCode: z.string().max(100).optional(),
+    notes: z.string().max(1000).optional(),
+    isPublic: z.boolean().optional(),
+  });
+
+  app.post('/api/achievements', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const parsed = achievementSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: 'Invalid credential or achievement fields' });
+        return;
+      }
+      if (parsed.data.credentialUrl && parsed.data.credentialUrl.trim() && !isSafeExternalUrl(parsed.data.credentialUrl)) {
+        res.status(400).json({ error: 'Credential URL must start with https:// or http://' });
+        return;
+      }
+      const profile = await getOrCreateProfile(req.user!.uid, req.user!.email ?? '');
+      const [created] = await db
+        .insert(userAchievements)
+        .values({
+          userId: profile.id,
+          title: parsed.data.title,
+          category: parsed.data.category,
+          issuer: parsed.data.issuer ?? '',
+          earnedDate: parsed.data.earnedDate ?? '',
+          credentialUrl: parsed.data.credentialUrl ?? '',
+          credentialCode: parsed.data.credentialCode ?? '',
+          notes: parsed.data.notes ?? '',
+          isPublic: Boolean(parsed.data.isPublic),
+        })
+        .returning();
+      res.status(201).json({ achievement: created });
+    } catch (error) {
+      console.error('Failed to add achievement:', error);
+      res.status(500).json({ error: 'Failed to save achievement' });
+    }
+  });
+
+  app.delete('/api/achievements/:id', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const itemId = Number(req.params.id);
+      if (!Number.isInteger(itemId) || itemId <= 0) {
+        res.status(400).json({ error: 'Invalid item ID' });
+        return;
+      }
+      const profile = await getOrCreateProfile(req.user!.uid, req.user!.email ?? '');
+      const deleted = await db
+        .delete(userAchievements)
+        .where(and(eq(userAchievements.id, itemId), eq(userAchievements.userId, profile.id)))
+        .returning();
+      if (!deleted[0]) {
+        res.status(404).json({ error: 'Item not found' });
+        return;
+      }
+      res.json({ deletedId: itemId });
+    } catch (error) {
+      console.error('Failed to delete achievement:', error);
+      res.status(500).json({ error: 'Failed to delete item' });
     }
   });
 

@@ -30,6 +30,8 @@ export interface UserProfile {
   bio: string;
   githubHandle: string;
   linkedinUrl: string;
+  portfolioUrl: string;
+  telegramHandle: string;
 }
 
 export interface CareerCategory {
@@ -178,6 +180,57 @@ export interface PlanConfig {
   features: string[];
 }
 
+export interface CertificationItem {
+  id: number;
+  departmentSlug: string;
+  title: string;
+  provider: string;
+  isFree: boolean;
+  costNote: string;
+  level: ExperienceLevel;
+  officialUrl: string;
+  whyImportant: string;
+  howToGetSteps: string[];
+  prerequisites: string[];
+  financialAidNote: string;
+  verifiedAt: string;
+}
+
+export type AchievementCategory =
+  | 'certificate'
+  | 'portfolio_link'
+  | 'hackathon_award'
+  | 'badge'
+  | 'social_profile';
+
+export interface UserAchievement {
+  id: number;
+  userId: number;
+  title: string;
+  category: AchievementCategory;
+  issuer: string;
+  earnedDate: string;
+  credentialUrl: string;
+  credentialCode: string;
+  notes: string;
+  isPublic: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TechChannelItem {
+  id: number;
+  name: string;
+  platform: string;
+  region: string;
+  category: string;
+  description: string;
+  officialUrl: string;
+  handleOrSearchTip: string;
+  howToUseForOpps: string;
+  verifiedAt: string;
+}
+
 export interface CatalogPayload {
   categories: CareerCategory[];
   careers: Career[];
@@ -188,4 +241,6 @@ export interface CatalogPayload {
   opportunities: OpportunityItem[];
   plans: PlanConfig[];
   translations: Record<string, Record<string, string>>;
+  certifications: CertificationItem[];
+  techChannels: TechChannelItem[];
 }

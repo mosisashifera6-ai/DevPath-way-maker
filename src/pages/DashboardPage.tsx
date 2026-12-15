@@ -1,5 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Calendar, CheckCircle2, Compass, FolderGit2, MessageSquareCode } from 'lucide-react';
+import {
+  ArrowRight,
+  Award,
+  BookmarkCheck,
+  Calendar,
+  CheckCircle2,
+  Compass,
+  FolderGit2,
+  MessageSquareCode,
+  Radio,
+} from 'lucide-react';
 import { useApp } from '../context/AppContext.tsx';
 import { authFetch } from '../lib/firebase.ts';
 
@@ -227,6 +237,51 @@ export const DashboardPage: React.FC = () => {
                 <div>
                   <p className="text-sm font-semibold text-[#10172A] dark:text-white">Portfolio Projects</p>
                   <p className="text-xs text-slate-500">Link GitHub repos & track milestones</p>
+                </div>
+              </div>
+              <ArrowRight className="h-4 w-4 text-slate-400" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate('/vault')}
+              className="flex w-full items-center justify-between rounded-lg border border-slate-200 p-3.5 text-left hover:border-[#635BDB] dark:border-slate-800"
+            >
+              <div className="flex items-center gap-3">
+                <BookmarkCheck className="h-4 w-4 text-[#16A36A]" />
+                <div>
+                  <p className="text-sm font-semibold text-[#10172A] dark:text-white">Credential &amp; Portfolio Vault</p>
+                  <p className="text-xs text-slate-500">Store certificates, links, badges &amp; handles</p>
+                </div>
+              </div>
+              <ArrowRight className="h-4 w-4 text-slate-400" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate('/certifications')}
+              className="flex w-full items-center justify-between rounded-lg border border-slate-200 p-3.5 text-left hover:border-[#635BDB] dark:border-slate-800"
+            >
+              <div className="flex items-center gap-3">
+                <Award className="h-4 w-4 text-[#635BDB]" />
+                <div>
+                  <p className="text-sm font-semibold text-[#10172A] dark:text-white">Free &amp; Paid Certifications</p>
+                  <p className="text-xs text-slate-500">Where to get credentials &amp; financial aid</p>
+                </div>
+              </div>
+              <ArrowRight className="h-4 w-4 text-slate-400" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate('/channels')}
+              className="flex w-full items-center justify-between rounded-lg border border-slate-200 p-3.5 text-left hover:border-[#635BDB] dark:border-slate-800"
+            >
+              <div className="flex items-center gap-3">
+                <Radio className="h-4 w-4 text-[#3987FF]" />
+                <div>
+                  <p className="text-sm font-semibold text-[#10172A] dark:text-white">Tech Channels &amp; Hackathons</p>
+                  <p className="text-xs text-slate-500">Global &amp; Ethiopia Telegram, LinkedIn &amp; events</p>
                 </div>
               </div>
               <ArrowRight className="h-4 w-4 text-slate-400" />

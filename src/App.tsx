@@ -14,6 +14,9 @@ import { ResourcesPage } from './pages/ResourcesPage.tsx';
 import { ProjectsPage } from './pages/ProjectsPage.tsx';
 import { MentorPage } from './pages/MentorPage.tsx';
 import { OpportunitiesPage } from './pages/OpportunitiesPage.tsx';
+import { CertificationsPage } from './pages/CertificationsPage.tsx';
+import { VaultPage } from './pages/VaultPage.tsx';
+import { ChannelsPage } from './pages/ChannelsPage.tsx';
 import { CommunityPage, CareerPrepPage } from './pages/CommunityAndCareerPrep.tsx';
 import {
   AnalyticsPage,
@@ -37,6 +40,7 @@ const WORKSPACE_PREFIXES = [
   '/planner',
   '/mentor',
   '/projects',
+  '/vault',
   '/community',
   '/career-prep',
   '/analytics',
@@ -104,6 +108,9 @@ const AppRouter: React.FC = () => {
     } else if (route.startsWith('/projects')) {
       breadcrumb = 'Projects & Portfolio';
       content = <ProjectsPage />;
+    } else if (route.startsWith('/vault')) {
+      breadcrumb = 'Credential Vault';
+      content = <VaultPage />;
     } else if (route.startsWith('/community')) {
       breadcrumb = 'Community';
       content = <CommunityPage />;
@@ -145,6 +152,24 @@ const AppRouter: React.FC = () => {
       <ResourcesPage />
     );
     if (firebaseUser) return <>{page}</>;
+  } else if (route === '/certifications') {
+    if (firebaseUser) {
+      return (
+        <SidebarLayout breadcrumb="Certifications Guide">
+          <CertificationsPage inWorkspace />
+        </SidebarLayout>
+      );
+    }
+    page = <CertificationsPage />;
+  } else if (route === '/channels') {
+    if (firebaseUser) {
+      return (
+        <SidebarLayout breadcrumb="Tech Channels & Hackathons">
+          <ChannelsPage inWorkspace />
+        </SidebarLayout>
+      );
+    }
+    page = <ChannelsPage />;
   } else if (route === '/opportunities') {
     if (firebaseUser) {
       return (

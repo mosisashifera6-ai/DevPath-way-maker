@@ -250,11 +250,19 @@ export const HomePage: React.FC = () => {
               </div>
               <div className="p-5">
                 <h3 className="font-display text-base font-semibold text-[#10172A] dark:text-white">
-                  03. Adaptive AI Mentor, Projects & Verified Opportunity Portals
+                  03. Adaptive AI Mentor, Certifications, Vault &amp; Hackathon Feeds
                 </h3>
                 <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                  Get level-aware explanations in English, Afaan Oromo, or Amharic, ship portfolio projects with GitHub tracking, and compare your skills against real opportunities.
+                  Get level-aware explanations in English, Afaan Oromo, or Amharic, follow verified free &amp; paid certifications, store portfolio links &amp; credentials privately, and track global and Ethiopian hackathon hubs.
                 </p>
+                <div className="mt-3 flex flex-wrap gap-4 text-xs font-semibold text-[#635BDB] dark:text-[#A5A0FF]">
+                  <button type="button" onClick={() => navigate('/certifications')} className="hover:underline">
+                    Explore Free &amp; Paid Certifications →
+                  </button>
+                  <button type="button" onClick={() => navigate('/channels')} className="hover:underline">
+                    Tech Channels &amp; Hackathons →
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -332,6 +340,12 @@ export const HomePage: React.FC = () => {
             </p>
           </div>
           <div className="flex flex-wrap gap-6 text-xs font-medium text-slate-600 dark:text-slate-400">
+            <button type="button" onClick={() => navigate('/certifications')} className="hover:text-slate-900 dark:hover:text-white">
+              Certifications
+            </button>
+            <button type="button" onClick={() => navigate('/channels')} className="hover:text-slate-900 dark:hover:text-white">
+              Channels &amp; Hackathons
+            </button>
             <button type="button" onClick={() => navigate('/about')} className="hover:text-slate-900 dark:hover:text-white">
               About
             </button>

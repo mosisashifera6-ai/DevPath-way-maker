@@ -214,6 +214,8 @@ export const SettingsPage: React.FC = () => {
   const [bio, setBio] = useState(profile?.bio ?? '');
   const [githubHandle, setGithubHandle] = useState(profile?.githubHandle ?? '');
   const [linkedinUrl, setLinkedinUrl] = useState(profile?.linkedinUrl ?? '');
+  const [portfolioUrl, setPortfolioUrl] = useState(profile?.portfolioUrl ?? '');
+  const [telegramHandle, setTelegramHandle] = useState(profile?.telegramHandle ?? '');
   const [privacyPublicProfile, setPrivacyPublicProfile] = useState(Boolean(profile?.privacyPublicProfile));
   const [currentSkills, setCurrentSkills] = useState<string[]>(profile?.currentSkills ?? []);
   const [saving, setSaving] = useState(false);
@@ -226,6 +228,8 @@ export const SettingsPage: React.FC = () => {
     setBio(profile.bio);
     setGithubHandle(profile.githubHandle);
     setLinkedinUrl(profile.linkedinUrl);
+    setPortfolioUrl(profile.portfolioUrl ?? '');
+    setTelegramHandle(profile.telegramHandle ?? '');
     setPrivacyPublicProfile(profile.privacyPublicProfile);
     setCurrentSkills(profile.currentSkills);
   }, [profile]);
@@ -247,6 +251,8 @@ export const SettingsPage: React.FC = () => {
           bio,
           githubHandle,
           linkedinUrl,
+          portfolioUrl,
+          telegramHandle,
           privacyPublicProfile,
           currentSkills,
         }),
@@ -332,16 +338,46 @@ export const SettingsPage: React.FC = () => {
           </div>
         </div>
 
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="set-li" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+              LinkedIn URL (Optional)
+            </label>
+            <input
+              id="set-li"
+              type="url"
+              value={linkedinUrl}
+              onChange={(e) => setLinkedinUrl(e.target.value)}
+              placeholder="https://www.linkedin.com/in/..."
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="set-portfolio" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+              Portfolio Website URL (Optional)
+            </label>
+            <input
+              id="set-portfolio"
+              type="url"
+              value={portfolioUrl}
+              onChange={(e) => setPortfolioUrl(e.target.value)}
+              placeholder="https://yourportfolio.dev"
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+            />
+          </div>
+        </div>
+
         <div>
-          <label htmlFor="set-li" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-            LinkedIn URL (Optional)
+          <label htmlFor="set-tg" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+            Telegram Handle (Optional)
           </label>
           <input
-            id="set-li"
-            type="url"
-            value={linkedinUrl}
-            onChange={(e) => setLinkedinUrl(e.target.value)}
-            placeholder="https://www.linkedin.com/in/..."
+            id="set-tg"
+            type="text"
+            value={telegramHandle}
+            onChange={(e) => setTelegramHandle(e.target.value)}
+            placeholder="@username"
             className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
           />
         </div>

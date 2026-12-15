@@ -34,6 +34,8 @@ export const profiles = pgTable(
     bio: text('bio').default('').notNull(),
     githubHandle: text('github_handle').default('').notNull(),
     linkedinUrl: text('linkedin_url').default('').notNull(),
+    portfolioUrl: text('portfolio_url').default('').notNull(),
+    telegramHandle: text('telegram_handle').default('').notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
   },
@@ -537,6 +539,69 @@ export const careerPrepChecklist = pgTable(
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
   },
   (table) => [uniqueIndex('career_prep_user_item_idx').on(table.userId, table.itemKey)],
+);
+
+export const certifications = pgTable(
+  'certifications',
+  {
+    id: serial('id').primaryKey(),
+    departmentSlug: text('department_slug').notNull(),
+    title: text('title').notNull(),
+    provider: text('provider').notNull(),
+    isFree: boolean('is_free').default(true).notNull(),
+    costNote: text('cost_note').notNull(),
+    level: text('level').default('beginner').notNull(),
+    officialUrl: text('official_url').notNull(),
+    whyImportant: text('why_important').notNull(),
+    howToGetSteps: jsonb('how_to_get_steps').$type<string[]>().default([]).notNull(),
+    prerequisites: jsonb('prerequisites').$type<string[]>().default([]).notNull(),
+    financialAidNote: text('financial_aid_note').default('').notNull(),
+    verifiedAt: text('verified_at').default('2026-12-15').notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [index('certifications_dept_idx').on(table.departmentSlug)],
+);
+
+export const userAchievements = pgTable(
+  'user_achievements',
+  {
+    id: serial('id').primaryKey(),
+    userId: integer('user_id')
+      .references(() => profiles.id, { onDelete: 'cascade' })
+      .notNull(),
+    title: text('title').notNull(),
+    category: text('category').default('certificate').notNull(),
+    issuer: text('issuer').default('').notNull(),
+    earnedDate: text('earned_date').default('').notNull(),
+    credentialUrl: text('credential_url').default('').notNull(),
+    credentialCode: text('credential_code').default('').notNull(),
+    notes: text('notes').default('').notNull(),
+    isPublic: boolean('is_public').default(false).notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => [index('user_achievements_user_idx').on(table.userId)],
+);
+
+export const techChannels = pgTable(
+  'tech_channels',
+  {
+    id: serial('id').primaryKey(),
+    name: text('name').notNull(),
+    platform: text('platform').notNull(),
+    region: text('region').default('Global').notNull(),
+    category: text('category').default('Hackathons & Competitions').notNull(),
+    description: text('description').notNull(),
+    officialUrl: text('official_url').notNull(),
+    handleOrSearchTip: text('handle_or_search_tip').default('').notNull(),
+    howToUseForOpps: text('how_to_use_for_opps').notNull(),
+    verifiedAt: text('verified_at').default('2026-12-15').notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [
+    index('tech_channels_platform_idx').on(table.platform),
+    index('tech_channels_region_idx').on(table.region),
+  ],
 );
 
 export const profilesRelations = relations(profiles, ({ many, one }) => ({
